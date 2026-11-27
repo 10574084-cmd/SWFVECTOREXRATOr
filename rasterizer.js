@@ -353,7 +353,7 @@
       allowScriptAccess: false
     });
     engine.player.ruffle().resume();
-    await new Promise(r => setTimeout(r, Math.max(110, 1000 / Math.max(1, frameRate) * 1.25)));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return null;
   }
   async function captureTransparentPNG(player) {
