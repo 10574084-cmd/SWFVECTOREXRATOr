@@ -1,26 +1,199 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWF Vector Extractor</title>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWF Vector Extractor v2</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#10131b;color:#f4f6fb;font:15px system-ui}main{max-width:1100px;margin:auto;padding:28px 18px}h1{margin:0;font-size:clamp(28px,5vw,42px)}p,.muted{color:#aab4c6}.panel{background:#1a2030;border:1px solid #343d50;border-radius:15px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}button{background:#8272ff;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;margin:4px}button:disabled{opacity:.4}input{max-width:100%}#player{background:#080b11;min-height:280px;border-radius:10px;overflow:hidden}ruffle-player{width:100%;height:420px}.stats{display:flex;gap:20px;flex-wrap:wrap}.stats b{font-size:24px;display:block}#assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.asset{background:#111722;padding:9px;border-radius:9px;overflow-wrap:anywhere}.thumb{height:100px;display:grid;place-items:center;background:#252d3b;border-radius:6px}.thumb img{max-width:100%;max-height:100%;object-fit:contain}pre{white-space:pre-wrap;background:#101722;padding:12px;border-radius:8px;color:#c5d0e0}@media(max-width:750px){.grid{grid-template-columns:1fr}ruffle-player{height:300px}}
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--line:#343d50;--muted:#aab4c6;--accent:#8272ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f4f6fb;font:15px system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 18px 48px}
+h1{font-size:clamp(28px,5vw,42px);margin:0}
+h2{font-size:20px;margin:0 0 14px}
+p{color:var(--muted);line-height:1.55}
+header p{max-width:800px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{background:var(--accent);color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;margin:4px 5px 4px 0}
+button.secondary{background:#30394d}
+button:disabled{opacity:.42;cursor:not-allowed}
+input{max-width:100%;accent-color:var(--accent)}
+input[type=number]{background:#101722;color:white;border:1px solid var(--line);border-radius:7px;padding:8px;width:86px}
+label{color:#d8deea}
+#player{background:#080b11;min-height:270px;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+ruffle-player{width:100%;height:420px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#111722;padding:12px;border-radius:9px}
+.stat b{font-size:25px;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:12px 0}
+#progressWrap{height:10px;background:#0e1420;border-radius:20px;overflow:hidden;margin:12px 0}
+#progress{height:100%;width:0;background:var(--accent);transition:width .15s}
+#assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.asset{background:#111722;padding:9px;border-radius:9px;overflow-wrap:anywhere;min-width:0}
+.thumb{height:112px;display:grid;place-items:center;background:repeating-conic-gradient(#2b3342 0 25%,#202837 0 50%) 50%/18px 18px;border-radius:6px;overflow:hidden}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.asset small{color:var(--muted);display:block;margin-top:7px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101722;padding:12px;border-radius:8px;color:#c5d0e0;max-height:280px;overflow:auto}
+.pill{display:inline-block;background:#282c46;color:#d7d1ff;border-radius:100px;padding:4px 9px;font-size:12px;margin-left:8px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}ruffle-player{height:300px}}
 </style>
-<script>window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={autoplay:"on",unmuteOverlay:"visible",backgroundColor:"#080b11"};</script>
-<script src="./vendor/ruffle/ruffle.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script></head>
-<body><main><h1>SWF Vector Extractor</h1><p>Reproductor Ruffle + analizador SWF + exportación ZIP. Todo el análisis se hace localmente.</p>
-<div class="grid"><section class="panel"><h2>1. Cargar SWF</h2><input id="file" type="file" accept=".swf"><p><button id="load" disabled>Cargar en Ruffle</button><button id="analyze" disabled>Analizar</button></p><div id="player">Selecciona un SWF para comenzar.</div><p id="status" class="muted">Esperando archivo…</p></section>
-<section class="panel"><h2>2. Resultados</h2><div class="stats"><div><b id="images">0</b><span>Imágenes PNG</span></div><div><b id="shapes">0</b><span>Formas vectoriales</span></div><div><b id="sprites">0</b><span>Sprites</span></div></div><p><button id="zip" disabled>Descargar ZIP</button><button id="update">Comprobar actualización</button></p><p class="muted">Los vectores y sprites se catalogan como metadatos en esta versión; todavía no se reconstruyen individualmente como PNG.</p><div id="updateStatus" class="muted"></div></section></div>
-<section class="panel"><h2>3. Recursos detectados</h2><div id="assets" class="muted">Sin recursos todavía.</div></section><section class="panel"><h2>Registro</h2><pre id="log">App lista.</pre></section></div>
 <script>
-const $=id=>document.getElementById(id);let file=null,images=[],shapes=[],sprites=[],swfBytes=null;
-function say(s){$('status').textContent=s;$('log').textContent+='\n'+s}
-$('file').onchange=e=>{file=e.target.files[0]||null;$('load').disabled=$('analyze').disabled=!file;$('zip').disabled=true;say(file?'Archivo: '+file.name:'Sin archivo')};
-$('load').onclick=async()=>{try{if(!window.RufflePlayer?.newest)throw Error('No se pudo cargar Ruffle. Revisa que vendor/ruffle/ruffle.js y ruffle_web.wasm existan.');let player=window.RufflePlayer.newest().createPlayer();player.style.width='100%';$('player').replaceChildren(player);let url=URL.createObjectURL(file);await player.load({url});say('SWF cargado correctamente en Ruffle.')}catch(e){say('Error Ruffle: '+e.message)}};
-function u16(v,p){return v.getUint16(p,true)}function u32(v,p){return v.getUint32(p,true)}function rectEnd(a,p){let n=a[p]>>3;return p+Math.ceil((5+4*n)/8)}
-async function inflate(buf){let a=new Uint8Array(buf);if(a[0]===67){if(!('DecompressionStream'in window))throw Error('Este navegador no soporta descompresión DEFLATE.');let stream=new Blob([a.slice(8)]).stream().pipeThrough(new DecompressionStream('deflate'));let body=new Uint8Array(await new Response(stream).arrayBuffer()),o=new Uint8Array(8+body.length);o.set(a.slice(0,8));o.set(body,8);o[0]=70;return o.buffer}if(a[0]===90)throw Error('SWF comprimido con LZMA (ZWS): aún no soportado.');return buf}
-function parseTags(buf){let a=new Uint8Array(buf),v=new DataView(buf),p=rectEnd(a,8)+4,out=[];while(p+2<=a.length){let h=u16(v,p);p+=2;let code=h>>>6,len=h&63;if(len===63){if(p+4>a.length)break;len=u32(v,p);p+=4}if(p+len>a.length)break;out.push({code,p,len});p+=len;if(code===0)break}return {a,v,tags:out}}
-async function jpgPng(bytes){return new Promise((ok,no)=>{let u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})),im=new Image();im.onload=()=>{let c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(Error('No se pudo crear PNG')),'image/png')};im.onerror=()=>{URL.revokeObjectURL(u);no(Error('JPEG no válido'))};im.src=u})}
-$('analyze').onclick=async()=>{try{$('analyze').disabled=true;images=[];shapes=[];sprites=[];swfBytes=await inflate(await file.arrayBuffer());let {a,v,tags}=parseTags(swfBytes),seq=0;for(let t of tags){if([2,22,32,83].includes(t.code)&&t.len>=2)shapes.push({characterId:u16(v,t.p),tag:t.code,offset:t.p,length:t.len});if(t.code===39&&t.len>=4)sprites.push({characterId:u16(v,t.p),frameCount:u16(v,t.p+2),offset:t.p,length:t.len});if([21,35,90].includes(t.code)&&t.len>6){let off=t.code===21?2:6,limit=t.len-off;if(t.code!==21)limit=Math.min(limit,u32(v,t.p+2));try{let png=await jpgPng(a.slice(t.p+off,t.p+off+limit));images.push({name:'image_'+String(++seq).padStart(4,'0')+'.png',blob:png,characterId:u16(v,t.p),tag:t.code})}catch(err){say('Imagen omitida: '+err.message)}}}
-$('images').textContent=images.length;$('shapes').textContent=shapes.length;$('sprites').textContent=sprites.length;render();$('zip').disabled=false;say('Análisis completo.')}catch(e){say('Error de análisis: '+e.message)}finally{$('analyze').disabled=false}};
-function render(){let root=$('assets');root.innerHTML='';for(let im of images){let d=document.createElement('div');d.className='asset';let img=document.createElement('img');img.src=URL.createObjectURL(im.blob);img.style.maxWidth='100%';img.style.maxHeight='95px';let th=document.createElement('div');th.className='thumb';th.append(img);d.append(th,document.createTextNode(im.name+' · ID '+im.characterId));root.append(d)}for(let s of shapes.concat(sprites)){let d=document.createElement('div');d.className='asset';d.textContent=(s.frameCount?'SPRITE':'VECTOR')+' · ID '+s.characterId+' · tag '+s.tag;root.append(d)}if(!root.children.length)root.textContent='No se detectaron recursos compatibles.'}
-$('zip').onclick=async()=>{if(!window.JSZip){say('JSZip no se ha cargado.');return}let z=new JSZip(),a=z.folder('01_PNG_Images'),v=z.folder('02_Vector_Metadata'),s=z.folder('03_Sprite_Metadata');images.forEach(x=>a.file(x.name,x.blob));v.file('shapes.json',JSON.stringify(shapes,null,2));s.file('sprites.json',JSON.stringify(sprites,null,2));z.file('report.json',JSON.stringify({file:file.name,images:images.length,shapes:shapes.length,sprites:sprites.length},null,2));z.file('README.txt','01_PNG_Images contiene imágenes JPEG convertidas a PNG. 02_Vector_Metadata y 03_Sprite_Metadata contienen IDs y offsets SWF. La rasterización individual de vectores/sprites no está implementada aún.');let b=await z.generateAsync({type:'blob'}),u=URL.createObjectURL(b),ael=document.createElement('a');ael.href=u;ael.download=file.name.replace(/\.swf$/i,'')+'_assets.zip';ael.click();setTimeout(()=>URL.revokeObjectURL(u),1500);say('ZIP descargado.')};
-$('update').onclick=async()=>{try{let r=await fetch('./version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('No se pudo consultar version.json');let j=await r.json();$('updateStatus').textContent='Versión publicada: '+j.version+' · '+j.updated; }catch(e){$('updateStatus').textContent='No se pudo comprobar: '+e.message}};
-</script></body></html>
+window.RufflePlayer=window.RufflePlayer||{};
+window.RufflePlayer.config={autoplay:"on",unmuteOverlay:"hidden",backgroundColor:"rgba(0,0,0,0)",wmode:"transparent"};
+</script>
+<script src="./vendor/ruffle/ruffle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="./rasterizer.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1>SWF Vector Extractor <span class="pill">v2 · PNG Rasterizer</span></h1>
+<p>Abre un SWF con Ruffle y convierte símbolos vectoriales y fotogramas de sprites en PNG. Las áreas transparentes se conservan cuando el renderizador de Ruffle las ofrece.</p>
+</header>
+<div class="grid">
+<section class="panel">
+<h2>1. Archivo SWF</h2>
+<input id="file" type="file" accept=".swf,application/x-shockwave-flash">
+<div class="controls">
+<button id="load" disabled>Reproducir con Ruffle</button>
+<button id="extract" disabled>Rasterizar recursos</button>
+</div>
+<div id="player">Selecciona un archivo SWF para comenzar.</div>
+<p id="status">Esperando archivo…</p>
+</section>
+<section class="panel">
+<h2>2. Exportación</h2>
+<div class="stats">
+<div class="stat"><b id="images">0</b><span>Imágenes PNG</span></div>
+<div class="stat"><b id="vectors">0</b><span>Vectores rasterizados</span></div>
+<div class="stat"><b id="sprites">0</b><span>Sprites detectados</span></div>
+<div class="stat"><b id="frames">0</b><span>Fotogramas PNG</span></div>
+</div>
+<div class="controls">
+<label for="maxFrames">Máx. fotogramas por sprite</label>
+<input id="maxFrames" type="number" min="1" max="120" value="24">
+</div>
+<div id="progressWrap"><div id="progress"></div></div>
+<p id="progressText">La rasterización se ejecuta en este navegador.</p>
+<button id="zip" disabled>Descargar ZIP de PNGs</button>
+<button id="update" class="secondary">Comprobar actualización</button>
+<p id="updateStatus"></p>
+</section>
+</div>
+<section class="panel">
+<h2>3. PNGs generados</h2>
+<div id="assets">Todavía no hay recursos exportados.</div>
+</section>
+<section class="panel">
+<h2>Registro</h2>
+<pre id="log">SWF Vector Extractor v2 listo.</pre>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let file=null, result=null, previewPlayer=null, previewUrl=null;
+function log(message){$("log").textContent+="\n"+message;$("log").scrollTop=$("log").scrollHeight}
+function setStatus(message){$("status").textContent=message}
+$("file").addEventListener("change",e=>{
+  file=e.target.files[0]||null;
+  $("load").disabled=$("extract").disabled=!file;
+  $("zip").disabled=true;
+  result=null;
+  $("assets").textContent="Listo para analizar: "+(file?file.name:"ningún archivo");
+  setStatus(file?"Archivo seleccionado: "+file.name:"Esperando archivo…");
+  $("progress").style.width="0%";
+  $("progressText").textContent="La rasterización se ejecuta en este navegador.";
+  log(file?"Archivo seleccionado: "+file.name:"Selección de archivo limpiada.");
+});
+$("load").addEventListener("click",async()=>{
+  try{
+    if(!file) return;
+    if(!window.RufflePlayer||!window.RufflePlayer.newest) throw new Error("No se pudo cargar Ruffle. Comprueba vendor/ruffle/ruffle.js y los archivos WASM.");
+    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    const player=window.RufflePlayer.newest().createPlayer();
+    player.style.width="100%";player.style.height="420px";
+    $("player").replaceChildren(player);
+    previewPlayer=player;
+    previewUrl=URL.createObjectURL(file);
+    await player.ruffle().load({url:previewUrl,wmode:"transparent"});
+    setStatus("SWF cargado correctamente en Ruffle.");
+    log("Ruffle ha cargado el archivo.");
+  }catch(e){setStatus("Error de Ruffle: "+e.message);log("Error Ruffle: "+e.message)}
+});
+$("extract").addEventListener("click",async()=>{
+  if(!file||!window.SWFRasterizer) return;
+  $("extract").disabled=true;$("zip").disabled=true;
+  $("assets").textContent="Procesando recursos…";
+  $("progress").style.width="0%";
+  $("progressText").textContent="Preparando Ruffle…";
+  setStatus("Analizando y rasterizando el SWF…");
+  log("Inicio de la extracción PNG.");
+  try{
+    const maxFrames=Math.max(1,Math.min(120,Number($("maxFrames").value)||24));
+    result=await window.SWFRasterizer.extract(file,{maxFrames:maxFrames},info=>{
+      if(info.stage==="vectors"&&info.total) $("progress").style.width=Math.round(info.done/info.total*65)+"%";
+      else if(info.stage==="animations") $("progress").style.width=Math.min(98,65+Math.round(info.done/Math.max(1,info.total)*33))+"%";
+      $("progressText").textContent=info.message||"Procesando…";
+      setStatus(info.message||"Procesando…");
+    });
+    $("images").textContent=result.counts.images;
+    $("vectors").textContent=result.counts.vectors;
+    $("sprites").textContent=result.counts.sprites;
+    $("frames").textContent=result.counts.frames;
+    $("progress").style.width="100%";
+    $("progressText").textContent="Terminado: "+result.counts.output+" archivos PNG exportables.";
+    renderAssets(result.files);
+    $("zip").disabled=result.files.length===0;
+    setStatus("Extracción terminada. Se generaron "+result.counts.output+" PNGs.");
+    log("Extracción completa: "+result.counts.output+" PNGs; "+result.counts.errors+" avisos/errores.");
+    if(result.counts.skipped) log("Se omitieron "+result.counts.skipped+" símbolos por los límites de rendimiento.");
+  }catch(e){
+    setStatus("Error: "+e.message);$("progressText").textContent="La extracción no pudo completarse.";
+    log("Error: "+e.message);
+  }finally{$("extract").disabled=false}
+});
+function renderAssets(files){
+  const root=$("assets");root.innerHTML="";
+  const shown=files.slice(0,48);
+  for(const entry of shown){
+    const card=document.createElement("div");card.className="asset";
+    const thumb=document.createElement("div");thumb.className="thumb";
+    const img=document.createElement("img");img.alt=entry.path;img.src=URL.createObjectURL(entry.blob);
+    thumb.appendChild(img);
+    const name=document.createElement("div");name.textContent=entry.path.split("/").pop();
+    const folder=document.createElement("small");folder.textContent=entry.path;
+    card.append(thumb,name,folder);root.appendChild(card);
+  }
+  if(!files.length) root.textContent="No se pudieron generar PNGs.";
+  else if(files.length>shown.length){const more=document.createElement("p");more.textContent="Vista previa de "+shown.length+" de "+files.length+" PNGs. El ZIP incluirá todos.";root.appendChild(more)}
+}
+$("zip").addEventListener("click",async()=>{
+  if(!result||!window.JSZip)return;
+  $("zip").disabled=true;
+  try{
+    const zip=new JSZip();
+    for(const entry of result.files) zip.file(entry.path,entry.blob);
+    zip.file("LEEME.txt",result.report);
+    const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:4}});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=(file.name.replace(/\.swf$/i,"")||"swf")+"_PNG_assets_v2.zip";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    log("ZIP PNG descargado.");
+  }catch(e){log("Error creando ZIP: "+e.message)}
+  finally{$("zip").disabled=false}
+});
+$("update").addEventListener("click",async()=>{
+  try{
+    const response=await fetch("./version.json?"+Date.now(),{cache:"no-store"});
+    if(!response.ok) throw new Error("No se encontró version.json.");
+    const version=await response.json();
+    $("updateStatus").textContent="Versión publicada: "+(version.version||"actual")+" · "+(version.updated||"fecha no indicada");
+  }catch(e){$("updateStatus").textContent="No se pudo comprobar: "+e.message}
+});
+</script>
+</body>
+</html>
