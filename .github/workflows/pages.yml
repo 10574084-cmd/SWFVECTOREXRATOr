@@ -16,6 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Validate extractor JavaScript
+        run: |
+          node --check rasterizer.js
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+          for (const match of scripts) new Function(match[1]);
+          console.log('Inline JavaScript syntax OK');
+          NODE
       - name: Fetch Ruffle web player
         run: |
           mkdir -p vendor/ruffle
