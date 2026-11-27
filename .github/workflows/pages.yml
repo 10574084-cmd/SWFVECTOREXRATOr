@@ -22,7 +22,7 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
           for (const match of scripts) new Function(match[1]);
           console.log('Inline JavaScript syntax OK');
           NODE
