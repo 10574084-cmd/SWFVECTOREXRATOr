@@ -1,0 +1,43 @@
+name: Deploy SWF Vector Extractor to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Fetch Ruffle web player
+        run: |
+          mkdir -p vendor/ruffle
+          cd /tmp
+          npm pack @ruffle-rs/ruffle@latest
+          mkdir ruffle-pkg
+          tar -xzf ruffle-rs-ruffle-*.tgz -C ruffle-pkg
+          find ruffle-pkg/package -maxdepth 2 -type f \( -name '*.js' -o -name '*.wasm' \) -exec cp {} "$GITHUB_WORKSPACE/vendor/ruffle/" \;
+          test -s "$GITHUB_WORKSPACE/vendor/ruffle/ruffle.js"
+          ls -lah "$GITHUB_WORKSPACE/vendor/ruffle"
+      - name: Create version metadata
+        run: |
+          printf '{"version":"%s","updated":"%s"}\n' "$(date -u +%Y.%m.%d)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > version.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
